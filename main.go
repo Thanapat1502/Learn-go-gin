@@ -2,13 +2,32 @@ package main
 
 import (
 	"gin-learn/internal/article"
+	"gin-learn/internal/database"
 	"gin-learn/internal/item"
 	"gin-learn/internal/router"
 	"log"
 )
 
 func main(){
-	// มีหน้าที่แค่เปิดเซิร์ฟเวอร์ เตรียม route ให้ router.New(router.Handlers{...})
+
+	// เปิด db
+	db, err := database.ConnectSQLite("app.db")
+	if err != nil{
+		log.Fatal(err)
+	}
+	defer func(){
+		if err := db.Close(); err != nil{
+			log.Printf("close db error: %v", err)
+		}
+	}()
+	
+	log.Println("Connected to SQLite successfully.")
+	
+	
+
+	//--------------------------------
+	// เตรียม route
+
 	articleHandler := article.NewHandler()
 	itemHandler := item.NewHandler() //มีเร้าใหม่ๆ ก็เอามาประกาศตรงนี้
 	// r ถือเป็นตัวหลักในการเรียกเร้าเตอร์ user จะเข้ามาตรงนี้
