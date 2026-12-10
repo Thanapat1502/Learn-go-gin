@@ -23,7 +23,7 @@ func main(){
 	}()
 	
 	// Auto Migrate สร้างตารางจาก struct ได้เลย
-	if err := db.AutoMigrate(&item.Item{}); err != nil{
+	if err := db.AutoMigrate(&item.Item{}, &article.Article{}); err != nil{
 		log.Printf("auto migrate failed: %v", err)
 	}
 
@@ -34,7 +34,7 @@ func main(){
 	//--------------------------------
 	// เตรียม route
 	//มีเร้าใหม่ๆ ก็เอามาประกาศตรงนี้
-	articleHandler := article.NewHandler()
+	articleHandler := article.NewHandler(db.DB)
 	itemHandler := item.NewHandler(db.DB) 
 
 	// r ถือเป็นตัวหลักในการเรียกเร้าเตอร์ user จะเข้ามาตรงนี้
