@@ -9,25 +9,6 @@ import (
 	"gorm.io/gorm"
 )
 
-type Item struct {
-	ID        int    `json:"id"`
-	Name      string `json:"name"`
-	Price     int    `json:"price"`
-	Availible bool   `json:"isAvailible"`
-}
-
-type createItemRequest struct {
-	Name      string `json:"name" binding:"required,min=2"`
-	Price     int    `json:"price"`
-	Availible bool   `json:"isAvailible"`
-}
-
-type patchItemRequest struct {
-	Name      *string `json:"name" binding:"required,min=2"`
-	Price     *int    `json:"price"`
-	Availible *bool   `json:"isAvailible"`
-}
-
 type Handler struct {
 	db *gorm.DB // เปลี่ยนจาก initial items ใน Hnadler เป็น db แทน เพื่อให้เข้าถึงดาต้าเบสได้
 }
@@ -70,10 +51,10 @@ func (h *Handler) GetByID(c *gin.Context){
 	}
 
 	// สร้าง struct Item เอาไว้โยนให้ db ว่า เรากำลังหาอะไร
-	var item Item
+	var founded Item
 	// db.WitchContext(cxt) คือให้ Gorm คุยกับ db 
 	// .First(&item, id) คือ เรากำลังหาเรคอร์ด item | Item และหาโดย id 
-	if err := h.db.WithContext(c.Request.Context()).First(&item, id).Error; err != nil{
+	if err := h.db.WithContext(c.Request.Context()).First(&founded, id).Error; err != nil{
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 		c.JSON(http.StatusNotFound, gin.H{"error": "item not found"})
 		return 
@@ -83,7 +64,7 @@ func (h *Handler) GetByID(c *gin.Context){
 	}
 	
 	//คืน 200 และไอเทมที่หาเจอ
-	c.JSON(http.StatusOK, item)
+	c.JSON(http.StatusOK, founded)
 }
 
 func (h *Handler) Create(c *gin.Context){
@@ -127,9 +108,9 @@ func (h *Handler) Patch(c *gin.Context){
 	}
 
 	// สร้าง item เปล่า เพื่อเอาไปใช้ถาม db
-	var item Item
+	var founded Item
 	// เช็คก่อนว่า item id นี้มีจริงไหมก่อนอัพเดต ถ้าไม่มีก็โยน 404 ออกไป
-	if err := h.db.WithContext(c.Request.Context()).First(&item, id).Error; err != nil{
+	if err := h.db.WithContext(c.Request.Context()).First(&founded, id).Error; err != nil{
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			c.JSON(http.StatusNotFound, gin.H{"error": "item not found"})
 			return
@@ -156,13 +137,13 @@ func (h *Handler) Patch(c *gin.Context){
 		// db.WithContext(ctx).Model(&item) บอก gorm ก่อนว่า กำลังจะทำอะไรกับตารางไหน และบอกให้มันเช็คเงื่อนไขเบื้องต้น id, etc... (สร้าง WHERE ในคิวรี่ให้)
 		// เนื่องจากค่า updates ของเราไม่ได้ตรงกับใน db เป๊ะๆ เลยต้องบอก gorm ก่อนว่า เรากำลังจะทำอะไรที่ไหน
 		// .Update(updates) ส่ง map ที่จะอัพไป db ถ้าค่าไหนไม่มีก็ว่างไป db ก็จะไม่ยุ่งกับข้อมูลเก่า 
-		if err := h.db.WithContext(c.Request.Context()).Model(&item).Updates(updates).Error; err != nil {
+		if err := h.db.WithContext(c.Request.Context()).Model(&founded).Updates(updates).Error; err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to update item"})
 			return
 		}
 	}
 
-	c.JSON(http.StatusOK, item)
+	c.JSON(http.StatusOK, founded)
 
 }
 

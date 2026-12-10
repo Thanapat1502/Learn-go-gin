@@ -15,12 +15,18 @@ func main(){
 	if err != nil{
 		log.Fatal(err)
 	}
+
 	defer func(){
 		if err := db.Close(); err != nil{
 			log.Printf("close db error: %v", err)
 		}
 	}()
 	
+	// Auto Migrate สร้างตารางจาก struct ได้เลย
+	if err := db.AutoMigrate(&item.Item{}); err != nil{
+		log.Printf("auto migrate failed: %v", err)
+	}
+
 	log.Println("Connected to SQLite successfully.")
 	
 	
@@ -30,7 +36,7 @@ func main(){
 	//มีเร้าใหม่ๆ ก็เอามาประกาศตรงนี้
 	articleHandler := article.NewHandler()
 	itemHandler := item.NewHandler(db.DB) 
-	
+
 	// r ถือเป็นตัวหลักในการเรียกเร้าเตอร์ user จะเข้ามาตรงนี้
 	// router.New คือฟังก์ชั่นที่เราเขียนเพื่อสร้างเราท์เตอร์ใหม่
 	r := router.New(router.Handlers{
