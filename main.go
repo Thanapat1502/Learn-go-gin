@@ -27,9 +27,10 @@ func main(){
 
 	//--------------------------------
 	// เตรียม route
-
+	//มีเร้าใหม่ๆ ก็เอามาประกาศตรงนี้
 	articleHandler := article.NewHandler()
-	itemHandler := item.NewHandler() //มีเร้าใหม่ๆ ก็เอามาประกาศตรงนี้
+	itemHandler := item.NewHandler(db.DB) 
+	
 	// r ถือเป็นตัวหลักในการเรียกเร้าเตอร์ user จะเข้ามาตรงนี้
 	// router.New คือฟังก์ชั่นที่เราเขียนเพื่อสร้างเราท์เตอร์ใหม่
 	r := router.New(router.Handlers{
