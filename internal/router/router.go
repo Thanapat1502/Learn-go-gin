@@ -4,6 +4,7 @@ import (
 	"gin-learn/internal/article"
 	"gin-learn/internal/health"
 	"gin-learn/internal/item"
+	"gin-learn/internal/middleware"
 
 	"github.com/gin-gonic/gin"
 )
@@ -16,6 +17,7 @@ type Handlers struct {
 
 func New(h Handlers) *gin.Engine {
 	r := gin.Default() //สร้าง gin engin 
+	r.Use(middleware.CORS("http://localhost:3000"), middleware.RequestID())
 
 	root := r.Group("/api") // สร้าง root group (/api, /v1, etc.)
 	
