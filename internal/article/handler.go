@@ -2,6 +2,7 @@ package article
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 	"strconv"
 
@@ -52,17 +53,21 @@ func (h *Handler) GetByID(c *gin.Context) {
 		return
 	}
 
+	fmt.Println(id)
+
 	//สร้าง struct เปล่าออกมา สำหรับถาม db ว่าเรากำลังหา Article
 	var foundedArticle Article
 
 	//Find(.article, id)
-	if err := h.db.WithContext(c.Request.Context()).Find(&foundedArticle, id).Error; err != nil{
+	if err := h.db.WithContext(c.Request.Context()).First(&foundedArticle, id).Error; err != nil{
 		if errors.Is(err, gorm.ErrRecordNotFound){
 			c.JSON(http.StatusNotFound, gin.H{"error":"item not found"})
 		}
 		c.JSON(http.StatusInternalServerError, gin.H{"error":"internal server error"})
 		return
 	}
+	
+	fmt.Println(foundedArticle)
 
 	//return 200 และอาร์ติเคิลที่หาเจอ
 	c.JSON(http.StatusOK,foundedArticle)
@@ -93,7 +98,7 @@ func (h *Handler) Create(c *gin.Context) {
 func (h *Handler) Patch(c *gin.Context) {
 	//รับ id
 	id, err := strconv.Atoi(c.Param("id"))
-	if err != nil {
+	if err != nil || id <= 0 {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid id"})
 		return
 	}

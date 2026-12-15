@@ -6,6 +6,7 @@ import (
 
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
+	"gorm.io/gorm/logger"
 )
 
 type DB struct {
@@ -21,7 +22,9 @@ func (d *DB) Close() error{
 }
 
 func ConnectSQLite(dbPath string) (*DB, error){
-	gormDB, err := gorm.Open(sqlite.Open(dbPath), &gorm.Config{})
+	gormDB, err := gorm.Open(sqlite.Open(dbPath), &gorm.Config{
+		Logger: logger.Default.LogMode(logger.Info),
+	})
 	if err != nil{
 		return nil, fmt.Errorf("Open sqlite failed: %w", err)
 	}
