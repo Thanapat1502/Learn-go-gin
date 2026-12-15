@@ -3,6 +3,7 @@ package main
 import (
 	"gin-learn/internal/article"
 	"gin-learn/internal/database"
+	"gin-learn/internal/health"
 	"gin-learn/internal/item"
 	"gin-learn/internal/router"
 	"log"
@@ -34,12 +35,14 @@ func main(){
 	//--------------------------------
 	// เตรียม route
 	//มีเร้าใหม่ๆ ก็เอามาประกาศตรงนี้
+	healthHandler := health.NewHandler(db.DB)
 	articleHandler := article.NewHandler(db.DB)
 	itemHandler := item.NewHandler(db.DB) 
 
 	// r ถือเป็นตัวหลักในการเรียกเร้าเตอร์ user จะเข้ามาตรงนี้
 	// router.New คือฟังก์ชั่นที่เราเขียนเพื่อสร้างเราท์เตอร์ใหม่
 	r := router.New(router.Handlers{
+		Health: healthHandler,
 		Article: articleHandler,
 		Item: itemHandler,
 	})
