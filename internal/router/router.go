@@ -17,7 +17,8 @@ type Handlers struct {
 
 func New(h Handlers) *gin.Engine {
 	r := gin.Default() //สร้าง gin engin 
-	r.Use(middleware.CORS("http://localhost:3000"), middleware.RequestID())
+	// Need RequestID -> Recovery (มีแล้ว) -> Logger (มีแล้ว) -> CORS -> Timeout / RateLim -> Auth
+	r.Use(middleware.RequestID())
 
 	root := r.Group("/api") // สร้าง root group (/api, /v1, etc.)
 	
